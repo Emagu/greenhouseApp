@@ -1,5 +1,5 @@
 import { sqliteTable, integer, text, index } from 'drizzle-orm/sqlite-core';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 
 // 1. 品種表 (Varieties)
 export const varieties = sqliteTable('Varieties', {
@@ -48,7 +48,8 @@ export const plantBatches = sqliteTable('PlantBatches', {
   
   receivingDate: text('receivingDate'),
   size: text('size').notNull(),
-  lastInventoryTime: text('last_inventory_time').default('CURRENT_TIMESTAMP'),
+  progressType: text('progress_type').notNull(),
+  lastInventoryTime: text('last_inventory_time').default(sql`(CURRENT_TIMESTAMP)`),
 }, (table) => ({
   varietyIdx: index('idx_plantbatches_variety_id').on(table.varietyId),
 }));

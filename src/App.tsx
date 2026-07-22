@@ -5,6 +5,7 @@ import GreenhouseView from "./views/Greenhouse";
 import BedView from "./views/Bed";
 import BatchView from "./views/Batch";
 import CreateView from "./views/Create";
+import SpliteView from "./views/Splite";
 // Mock API
 const api = {
   getGreenhouses: async (): Promise<schema.Greenhouse[]> => {
@@ -39,6 +40,7 @@ export default function App() {
   const [varieties, setVarieties] = useState<schema.Variety[]>([]);
 
   const [selectedGreenhouse, setSelectedGreenhouse] = useState<schema.Greenhouse | null>(null);
+  const [selectedBed, setSelectedBed] = useState<schema.Bed | null>(null);
   const [selectedBatchDetail, setSelectedBatchDetail] = useState<schema.BatchDetail | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -46,6 +48,12 @@ export default function App() {
   const goHome = () => {
     setView("home");
     setBreadcrumbs([]);
+  };
+
+  const goBack = () => {
+    const last = breadcrumbs[breadcrumbs.length - 2];
+    if (last) last.onClick();
+    else goHome();
   };
 
   const loadGreenhouses = async () => {
@@ -71,6 +79,21 @@ export default function App() {
     setLoading(false);
   };
 
+  const loadSplit = async () => {
+    setLoading(true);
+
+    const greenhouses = await api.getGreenhouses();
+    setGreenhouses(greenhouses);
+
+    setView("split");
+    setBreadcrumbs([
+      { label: "溫室", onClick: loadGreenhouses },
+      { label: selectedGreenhouse?.name ?? "", onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
+      { label: selectedBed?.name ?? "", onClick: () => selectedBed ? loadBatches(selectedBed): goHome() },
+      { label: selectedBatchDetail?.varietyName ?? "", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail): goHome() },]);
+    setLoading(false);
+  };
+
   const loadBeds = async (greenhouse: schema.Greenhouse) => {
     setLoading(true);
     setSelectedGreenhouse(greenhouse);
@@ -87,6 +110,7 @@ export default function App() {
   const loadBatches = async (bed: schema.Bed) => {
     setLoading(true);
     const data = await api.getBatches(bed.id);
+    setSelectedBed(bed);
     setBatches(data);
     setView("batches");
     setBreadcrumbs([
@@ -98,8 +122,15 @@ export default function App() {
   };
 
   const openBatch = async (batch: schema.Batch) => {
+    setLoading(true);
     setSelectedBatchDetail(await api.getBatchDetail(batch.id));
+    setBreadcrumbs([
+      { label: "溫室", onClick: loadGreenhouses },
+      { label: selectedGreenhouse?.name ?? "", onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
+      { label: selectedBed?.name ?? "", onClick: () => selectedBed ? loadBatches(selectedBed): goHome() },
+      { label: batch?.varietyName ?? "", onClick: () => batch ? openBatch(batch): goHome() },]);
     setView("batchDetail");
+    setLoading(false);
   };
 
   return (
@@ -165,6 +196,14 @@ export default function App() {
             <div className="text-gray-400">數量</div>
             <div className="text-green-400">{selectedBatchDetail.qty}</div>
           </div>
+
+          <div className="pt-2">
+              <button type="button"
+                onClick={loadSplit}
+                className="w-full bg-green-500 hover:bg-green-600 text-gray-950 font-semibold text-sm py-2 px-4 rounded-xl transition duration-200 shadow-md shadow-green-500/10">
+                  操作
+              </button>
+          </div>
         </div>
       )}
 
@@ -173,16 +212,17 @@ export default function App() {
         <CreateView varietyOptions={varieties} greenhouseOptions={greenhouses} isLoading={loading} setLoading={setLoading} />
       )}
 
+      {/* Split */}
+      {view === "split" && selectedBatchDetail && (
+        <SpliteView data={selectedBatchDetail} greenhouseOptions={greenhouses} isLoading={loading} setLoading={setLoading} goBack={goBack} />
+      )}
+
       {/* 底部返回 */}
       {view !== "home" && !loading && (
         <div className="fixed bottom-0 left-0 right-0 p-3 bg-black border-t border-gray-800">
           <button
             className="w-full p-4 bg-gray-800 text-white rounded-xl text-lg active:scale-95 cursor-pointer"
-            onClick={() => {
-              const last = breadcrumbs[breadcrumbs.length - 2];
-              if (last) last.onClick();
-              else goHome();
-            }}
+            onClick={goBack}
           >
             ← 返回
           </button>

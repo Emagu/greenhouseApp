@@ -36,6 +36,15 @@ export type CreateData = {
     plantBedId: number;
 };
 
+export type SpliteData = {
+    id: number;
+    progressDate: string;
+    progressType: string;
+    newQty: number;
+    greenhouseId: number;
+    plantBedId: number;
+}
+
 export type Variety = {
     id: number;
     name: string;
