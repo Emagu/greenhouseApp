@@ -4,6 +4,7 @@ import HomeView from "./views/Home";
 import GreenhouseView from "./views/Greenhouse";
 import BedView from "./views/Bed";
 import BatchView from "./views/Batch";
+import CreateView from "./views/Create";
 // Mock API
 const api = {
   getGreenhouses: async (): Promise<schema.Greenhouse[]> => {
@@ -18,9 +19,9 @@ const api = {
   getBatchDetail: async (batchId: number): Promise<schema.BatchDetail> => {
     return fetch(`/api/batchDetail?batchId=${batchId}`).then(res => res.json());
   },
-  getOrderDetail: async (orderId: number): Promise<schema.Order> => {
-    return fetch(`/api/orderDetail?orderId=${orderId}`).then(res => res.json());
-  },
+  getVarieties: async (): Promise<schema.Variety[]> => {
+    return fetch("/api/varieties").then(res => res.json());
+  }
 };
 
 type Crumb = {
@@ -35,10 +36,10 @@ export default function App() {
   const [greenhouses, setGreenhouses] = useState<schema.Greenhouse[]>([]);
   const [beds, setBeds] = useState<schema.Bed[]>([]);
   const [batches, setBatches] = useState<schema.Batch[]>([]);
+  const [varieties, setVarieties] = useState<schema.Variety[]>([]);
 
   const [selectedGreenhouse, setSelectedGreenhouse] = useState<schema.Greenhouse | null>(null);
   const [selectedBatchDetail, setSelectedBatchDetail] = useState<schema.BatchDetail | null>(null);
-  const [selectedOrder, setSelectedOrder] = useState<schema.Order | null>(null);
 
   const [loading, setLoading] = useState(false);
 
@@ -53,6 +54,20 @@ export default function App() {
     setGreenhouses(data);
     setView("greenhouses");
     setBreadcrumbs([{ label: "溫室", onClick: loadGreenhouses }]);
+    setLoading(false);
+  };
+
+  const loadCreate = async () => {
+    setLoading(true);
+
+    const varieties = await api.getVarieties();
+    setVarieties(varieties);
+
+    const greenhouses = await api.getGreenhouses();
+    setGreenhouses(greenhouses);
+
+    setView("create");
+    setBreadcrumbs([{ label: "進貨", onClick: loadCreate }]);
     setLoading(false);
   };
 
@@ -85,11 +100,6 @@ export default function App() {
   const openBatch = async (batch: schema.Batch) => {
     setSelectedBatchDetail(await api.getBatchDetail(batch.id));
     setView("batchDetail");
-  };
-
-  const openOrderDetail = async (order_id: number) => {
-    setSelectedOrder(await api.getOrderDetail(order_id));
-    setView("orderDetail");
   };
 
   return (
@@ -126,7 +136,7 @@ export default function App() {
 
       {/* Home */}
       {view === "home" && !loading && (
-        <HomeView onPositionClick={loadGreenhouses} />  
+        <HomeView onPositionClick={loadGreenhouses} onCreateClick={loadCreate} />  
       )}
 
       {/* Greenhouses */}
@@ -155,30 +165,14 @@ export default function App() {
             <div className="text-gray-400">數量</div>
             <div className="text-green-400">{selectedBatchDetail.qty}</div>
           </div>
-          <button
-              className="mt-6 w-full p-4 bg-green-500 text-black rounded-xl text-lg font-bold active:scale-95 cursor-pointer"
-              onClick={() => openOrderDetail(selectedBatchDetail.orderId)}
-            >查看進貨單</button>
         </div>
       )}
 
-      {/* order Detail */}
-      {view === "orderDetail" && !loading && selectedOrder && (
-        <div className="bg-gray-900 p-4 rounded-2xl border border-gray-700">
-          <div className="grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
-            <div className="text-gray-400">客戶</div>
-            <div>{selectedOrder.customerName}</div>
-            <div className="text-gray-400">進貨日期</div>
-            <div className="text-green-400">{selectedOrder.receivedDate}</div>
-          </div>
-          <div className="grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
-            <div className="text-gray-400">品種</div>
-            <div>{selectedOrder.varietyName}</div>
-            <div className="text-gray-400">數量</div>
-            <div className="text-green-400">{selectedOrder.quantity}</div>
-          </div>
-        </div>
+      {/* Create */}
+      {view === "create" && (
+        <CreateView varietyOptions={varieties} greenhouseOptions={greenhouses} isLoading={loading} setLoading={setLoading} />
       )}
+
       {/* 底部返回 */}
       {view !== "home" && !loading && (
         <div className="fixed bottom-0 left-0 right-0 p-3 bg-black border-t border-gray-800">

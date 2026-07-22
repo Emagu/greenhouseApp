@@ -18,7 +18,6 @@ export type BatchDetail = {
     varietyName: string;
     size: string;
     qty: number;
-    orderId: number;
     lastInventoryTime: string | null;
     flaskExitDate: string | null;
     flaskExitQuantity: number | null;
@@ -27,11 +26,17 @@ export type BatchDetail = {
     replant2Date: string | null;
     replant2Quantity: number | null;   
 };
-export type Order = 
-{
+
+export type CreateData = {
+    varietyId: number;
+    receivingDate: string;
+    size: string;
+    qty: number;
+    greenhouseId: number;
+    plantBedId: number;
+};
+
+export type Variety = {
     id: number;
-    customerName: string;
-    varietyName: string;
-    quantity: number;
-    receivedDate: string;
-}
+    name: string;
+};

@@ -4,6 +4,7 @@ import { eq} from 'drizzle-orm'; // 所有的操作符都在這裡
 import * as schema from './defined/schema';
 import * as DTOConvert from './defined/DTOConvert';
 import * as joinEnitiy from './defined/joinEnitiy';
+import * as DTO from '../DTO/schema';
 type Bindings = {
   DB: D1Database;
 };
@@ -52,21 +53,42 @@ app.get('/api/batchDetail', async (c) => {
   }
 });
 
-// 根據訂單編號獲取訂單詳情
-app.get('/api/orderDetail', async (c) => {
-  const orderId:number = parseInt(c.req.query('orderId') as string);
+app.get('/api/varieties', async (c) => {
   const db = drizzle(c.env.DB, { schema });
-    var data = await db.select(joinEnitiy.InvoicesWithVarietyNameFields).from(schema.invoices)
-    .innerJoin(schema.varieties, eq(schema.invoices.varietyId, schema.varieties.id))
-    .where(eq(schema.invoices.id, orderId)).get();
-  if(data)
+  const result = DTOConvert.Variety.toDtoList(await db.select().from(schema.varieties).all());
+  return c.json(result);
+});
+
+app.post('/api/createBatch', async (c) => {
+  const db = drizzle(c.env.DB, { schema });
+
+  const createData: DTO.CreateData = await c.req.json();
+  try
   {
-    const result = DTOConvert.Order.toDto(data);
-    return c.json(result);
+    const result = await db.insert(schema.plantBatches).values({
+      plantBedId: createData.plantBedId,
+      bedOrder: 0,
+      rootId: 0,
+      isNode: true,
+      varietyId: createData.varietyId,
+      currentQuantity: createData.qty,
+      receivingDate: createData.receivingDate,
+      size: createData.size,
+    }).run();
+    if(result)
+    {
+      return c.json({ success: true }, 200);
+    }
+    else
+    {
+      return c.json({ error: "Failed to create batch" }, 500);
+    }
   }
-  else
+  catch(e)
   {
-    return c.json({ error: "Order not found" }, 404);
+    console.error("Error creating batch:", e);
+    return c.json({ error: "Internal server error" }, 500);
   }
 });
+
 export default app;

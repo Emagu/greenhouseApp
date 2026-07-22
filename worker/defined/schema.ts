@@ -22,19 +22,6 @@ export const plantBeds = sqliteTable('PlantBeds', {
   name: text('name').notNull(),
 });
 
-// 4. 進貨單 (Invoices)
-export const invoices = sqliteTable('Invoices', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  customerName: text('customer_name').notNull(),
-  varietyId: integer('variety_id')
-    .notNull()
-    .references(() => varieties.id),
-  quantity: integer('quantity').notNull().default(0),
-  receivedDate: text('received_date').notNull(),
-}, (table) => ({
-  varietyIdx: index('idx_invoices_variety_id').on(table.varietyId),
-}));
-
 // 5. 植株批次 (PlantBatches)
 export const plantBatches = sqliteTable('PlantBatches', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -42,9 +29,8 @@ export const plantBatches = sqliteTable('PlantBatches', {
     .notNull()
     .references(() => plantBeds.id),
   bedOrder: integer('bed_order'),
-  invoiceId: integer('invoice_id')
-    .notNull()
-    .references(() => invoices.id),
+  rootId: integer('root_id'),
+  isNode: integer('is_node', { mode: 'boolean' }).notNull().default(false),
   varietyId: integer('variety_id')
     .notNull()
     .references(() => varieties.id),
@@ -60,6 +46,8 @@ export const plantBatches = sqliteTable('PlantBatches', {
   replant2Date: text('replant_2_date'),
   replant2Quantity: integer('replant_2_quantity').default(0),
   
+  receivingDate: text('receivingDate'),
+  size: text('size').notNull(),
   lastInventoryTime: text('last_inventory_time').default('CURRENT_TIMESTAMP'),
 }, (table) => ({
   varietyIdx: index('idx_plantbatches_variety_id').on(table.varietyId),
@@ -76,11 +64,7 @@ export const plantBatchesRelations = relations(plantBatches, ({ one }) => ({
   bed: one(plantBeds, {
     fields: [plantBatches.plantBedId],
     references: [plantBeds.id],
-  }),
-  invoice: one(invoices, {
-    fields: [plantBatches.invoiceId],
-    references: [invoices.id],
-  }),
+  })
 }));
 
 export const plantBedsRelations = relations(plantBeds, ({ one }) => ({

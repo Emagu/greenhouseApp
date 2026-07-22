@@ -2,8 +2,7 @@ import * as schema from "./schema";
 import * as DTO from "../../DTO/schema";
 import { 
     type tBatchWithVarietyName, 
-    type tBatchDetail, 
-    type tInvoicesWithVarietyName
+    type tBatchDetail
 } from "./joinEnitiy";
 abstract class BaseMapper<E, D> {
   // 強制子類別必須實作單一轉換邏輯
@@ -38,7 +37,7 @@ class BatchWithVarietyNameMapper extends BaseMapper<tBatchWithVarietyName, DTO.B
     return {
       id: entity.id,
       varietyName: entity.varietyName,
-      size: "TODO",
+      size: entity.size,
       qty: entity.qty
     };
   }
@@ -49,9 +48,8 @@ class BatchMapper extends BaseMapper<tBatchDetail, DTO.BatchDetail> {
     return {
         id: entity.id,
         varietyName: entity.varietyName,
-        size: "TODO",
+        size: entity.size,
         qty: entity.qty,
-        orderId: entity.orderId,
         lastInventoryTime: entity.lastInventoryTime,
         flaskExitDate: entity.flaskExitDate,
         flaskExitQuantity: entity.flaskExitQuantity,
@@ -63,20 +61,17 @@ class BatchMapper extends BaseMapper<tBatchDetail, DTO.BatchDetail> {
   }
 }
 
-class OrderMapper extends BaseMapper<tInvoicesWithVarietyName, DTO.Order> {
-  toDto(entity: tInvoicesWithVarietyName): DTO.Order {
-    return {    
-        id: entity.id,
-        customerName: entity.customerName,
-        varietyName: entity.varietyName,
-        quantity: entity.quantity,
-        receivedDate: entity.receivedDate
+class VarietyMapper extends BaseMapper<typeof schema.varieties.$inferSelect, DTO.Variety> {
+  toDto(entity: typeof schema.varieties.$inferSelect): DTO.Variety {
+    return {
+      id: entity.id,
+      name: entity.name,
     };
-  }
+  } 
 }
 
 export const Greenhouse = new GreenhouseMapper();
 export const Bed = new BedMapper();
 export const Batch = new BatchWithVarietyNameMapper();
 export const BatchDetail = new BatchMapper();
-export const Order = new OrderMapper();
+export const Variety = new VarietyMapper(); 
