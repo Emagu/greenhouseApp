@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { drizzle} from 'drizzle-orm/d1';
-import { eq, and, desc, ne} from 'drizzle-orm'; // 所有的操作符都在這裡
+import { eq, and, desc} from 'drizzle-orm'; // 所有的操作符都在這裡
 import * as schema from './defined/schema';
 import * as DTOConvert from './defined/DTOConvert';
 import * as joinEnitiy from './defined/joinEnitiy';
@@ -41,9 +41,11 @@ app.get('/api/batches', async (c) => {
 app.get('/api/batchDetail', async (c) => {
   const batchId:number = parseInt(c.req.query('batchId') as string);
   const db = drizzle(c.env.DB, { schema });
-  var data = await db.select(joinEnitiy.BatchDetailFields).from(schema.plantBatches)
-    .innerJoin(schema.varieties, eq(schema.plantBatches.varietyId, schema.varieties.id))
-    .where(eq(schema.plantBatches.id, batchId)).get();
+  var data = await db.query.plantBatches.findFirst({
+    where: (fields, {eq})=> eq(fields.id, batchId),
+    ...joinEnitiy.BatchDetalRelationConfig
+  });
+
   if(data)
   {
     const result = DTOConvert.BatchDetail.toDto(data);
@@ -94,7 +96,6 @@ app.post('/api/createBatch', async (c) => {
     return c.json({ error: "Internal server error" }, 500);
   }
 });
-
 
 app.post('/api/spliteBatch', async (c) => {
   const db = drizzle(c.env.DB, { schema });
@@ -186,16 +187,16 @@ app.post('/api/spliteBatch', async (c) => {
   }
 });
 
-app.get('/api/getBatchByRootId', async (c) => {
+app.get('/api/sameRootBatches', async (c) => {
   const rootId = parseInt(c.req.query('rootId') as string);
   const batchId = parseInt(c.req.query('batchId') as string);
   const db = drizzle(c.env.DB, { schema });
-  const result = DTOConvert.Batch.toDtoList(
-                  await db.select(joinEnitiy.BatchListFields).from(schema.plantBatches)
-                          .innerJoin(schema.varieties, eq(schema.plantBatches.varietyId, schema.varieties.id))
-                          .where(and(eq(schema.plantBatches.rootId, rootId), ne(schema.plantBatches.id, batchId)))
-                          .orderBy(desc(schema.plantBatches.id))
-                        .all());
+  const result = DTOConvert.BatchDetail.toDtoList(
+                  await db.query.plantBatches.findMany({
+                    where: (fields, {eq, and, ne})=> and(eq(fields.rootId, rootId), ne(fields.id, batchId)),
+                    orderBy: (fields, {desc})=> desc(fields.id),
+                    ...joinEnitiy.BatchDetalRelationConfig
+                  }));
   return c.json(result);
 });
 

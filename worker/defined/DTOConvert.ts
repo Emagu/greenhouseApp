@@ -2,7 +2,7 @@ import * as schema from "./schema";
 import * as DTO from "../../DTO/schema";
 import { 
     type tBatchWithVarietyName, 
-    type tBatchDetail
+    type BatchDetalRelationsEntity
 } from "./joinEnitiy";
 abstract class BaseMapper<E, D> {
   // 強制子類別必須實作單一轉換邏輯
@@ -37,26 +37,29 @@ class BatchWithVarietyNameMapper extends BaseMapper<tBatchWithVarietyName, DTO.B
     return {
       id: entity.id,
       varietyName: entity.varietyName,
-      size: entity.size,
+      size: entity.size ?? "",
       qty: entity.qty
     };
   }
 }
 
-class BatchMapper extends BaseMapper<tBatchDetail, DTO.BatchDetail> {
-  toDto(entity: tBatchDetail): DTO.BatchDetail {
+class BatchDetailMapper extends BaseMapper<BatchDetalRelationsEntity, DTO.BatchDetail> {
+  toDto(entity: BatchDetalRelationsEntity): DTO.BatchDetail {
     return {
         id: entity.id,
-        varietyName: entity.varietyName,
-        size: entity.size,
-        qty: entity.qty,
+        rootId: entity.rootId,
+        varietyName: entity.variety.name,
+        greenhouseName: entity.plantBed.greenhouse.name,
+        bedName: entity.plantBed.name,
+        size: entity.size ?? "",
+        qty: entity.currentQuantity,
         lastInventoryTime: entity.lastInventoryTime,
         flaskExitDate: entity.flaskExitDate,
         flaskExitQuantity: entity.flaskExitQuantity,
         replant1Date: entity.replant1Date,
         replant1Quantity: entity.replant1Quantity,
         replant2Date: entity.replant2Date,
-        replant2Quantity: entity.replant2Quantity   
+        replant2Quantity: entity.replant2Quantity 
     };
   }
 }
@@ -73,5 +76,5 @@ class VarietyMapper extends BaseMapper<typeof schema.varieties.$inferSelect, DTO
 export const Greenhouse = new GreenhouseMapper();
 export const Bed = new BedMapper();
 export const Batch = new BatchWithVarietyNameMapper();
-export const BatchDetail = new BatchMapper();
+export const BatchDetail = new BatchDetailMapper();
 export const Variety = new VarietyMapper(); 

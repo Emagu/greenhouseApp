@@ -2,20 +2,26 @@ export type Greenhouse = {
     id: number;
     name: string;
 };
+
 export type Bed =
 {
     id: number;
     name: string;
 };
+
 export type Batch = {
     id: number;
     varietyName: string;
     size: string;
     qty: number;
 };
+
 export type BatchDetail = {
     id: number;
+    rootId: number;
     varietyName: string;
+    greenhouseName: string;
+    bedName: string;
     size: string;
     qty: number;
     lastInventoryTime: string | null;

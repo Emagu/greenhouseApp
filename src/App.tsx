@@ -23,6 +23,9 @@ const api = {
   },
   getVarieties: async (): Promise<schema.Variety[]> => {
     return fetch("/api/varieties").then(res => res.json());
+  },
+  getSameRootBatches: async (rootId: number, batchId: number): Promise<schema.BatchDetail[]> => {
+    return fetch(`/api/sameRootBatches?rootId=${rootId}&batchId=${batchId}`).then(res => res.json());
   }
 };
 
@@ -43,6 +46,7 @@ export default function App() {
   const [selectedGreenhouse, setSelectedGreenhouse] = useState<schema.Greenhouse | null>(null);
   const [selectedBed, setSelectedBed] = useState<schema.Bed | null>(null);
   const [selectedBatchDetail, setSelectedBatchDetail] = useState<schema.BatchDetail | null>(null);
+  const [selectedBatchSameRoot, setSelectedBatchSameRoot] = useState<schema.BatchDetail[]>([]);
 
   const [loading, setLoading] = useState(false);
 
@@ -124,7 +128,11 @@ export default function App() {
 
   const openBatch = async (batch: schema.Batch) => {
     setLoading(true);
-    setSelectedBatchDetail(await api.getBatchDetail(batch.id));
+    const batchDetail = await api.getBatchDetail(batch.id);
+    setSelectedBatchDetail(batchDetail);
+
+    setSelectedBatchSameRoot(await api.getSameRootBatches(batchDetail.rootId, batchDetail.id));
+
     setBreadcrumbs([
       { label: "溫室", onClick: loadGreenhouses },
       { label: selectedGreenhouse?.name ?? "", onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
@@ -188,7 +196,7 @@ export default function App() {
 
       {/* Batch Detail */}
       {view === "batchDetail" && !loading && selectedBatchDetail && (
-        <DetailView selectedBatchDetail={selectedBatchDetail} onClick={loadSplit} />
+        <DetailView selectedBatchDetail={selectedBatchDetail} onClick={loadSplit} sameRootBatches={selectedBatchSameRoot} onSearch={openBatch} />
       )}
 
       {/* Create */}
