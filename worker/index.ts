@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { drizzle} from 'drizzle-orm/d1';
-import { eq, and, desc} from 'drizzle-orm'; // 所有的操作符都在這裡
+import { eq, and, desc, ne} from 'drizzle-orm'; // 所有的操作符都在這裡
 import * as schema from './defined/schema';
 import * as DTOConvert from './defined/DTOConvert';
 import * as joinEnitiy from './defined/joinEnitiy';
@@ -184,6 +184,19 @@ app.post('/api/spliteBatch', async (c) => {
     console.error("Error creating batch:", error);
     return c.json({ error: "Internal server error" }, 500);
   }
+});
+
+app.get('/api/getBatchByRootId', async (c) => {
+  const rootId = parseInt(c.req.query('rootId') as string);
+  const batchId = parseInt(c.req.query('batchId') as string);
+  const db = drizzle(c.env.DB, { schema });
+  const result = DTOConvert.Batch.toDtoList(
+                  await db.select(joinEnitiy.BatchListFields).from(schema.plantBatches)
+                          .innerJoin(schema.varieties, eq(schema.plantBatches.varietyId, schema.varieties.id))
+                          .where(and(eq(schema.plantBatches.rootId, rootId), ne(schema.plantBatches.id, batchId)))
+                          .orderBy(desc(schema.plantBatches.id))
+                        .all());
+  return c.json(result);
 });
 
 export default app;
