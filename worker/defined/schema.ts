@@ -44,6 +44,7 @@ export const plantBatches = sqliteTable("PlantBatches", {
   replant2Quantity: integer("replant_2_quantity").default(0),
   lastInventoryTime: text("last_inventory_time").default(sql`(CURRENT_TIMESTAMP)`),
   receivingDate: text("receivingDate"),
+  receivingCount: integer("receiving_count").notNull().default(0),
   size: text("size"),
   progressType: text("progress_type").notNull().default(""),
 });

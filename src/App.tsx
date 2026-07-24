@@ -143,7 +143,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white p-3 max-w-md mx-auto pb-20">
+    <div className="min-h-screen bg-black text-white p-3 w-full pb-20">
       {/* Header */}
       <div className="text-xl font-bold mb-2 text-green-400">
         🌱 Orchid IoT Monitor

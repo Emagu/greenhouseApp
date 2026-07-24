@@ -91,7 +91,7 @@ export default function CreateView({ varietyOptions, greenhouseOptions, setLoadi
         <form 
             onSubmit={handleSubmit} 
             style={{ display: isLoading ? 'none' : 'block' }}
-            className="bg-gray-900 p-4 rounded-2xl border border-gray-700 max-w-md w-full space-y-4">
+            className="bg-gray-900 p-4 rounded-2xl border border-gray-700 w-full space-y-4">
             {/* 表單內容格網系統 */}
             <div className="grid grid-cols-2 gap-y-4 gap-x-4 text-sm">
                 {/* 品種 */}

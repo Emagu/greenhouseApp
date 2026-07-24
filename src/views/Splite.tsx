@@ -15,11 +15,13 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
         progressDate: new Date().toISOString().split('T')[0], // 預設為今天的日期，格式為 YYYY-MM-DD
         progressType: '',
         newQty: 0,
+        oldQty: -1,
         greenhouseId: 0,
         plantBedId: 0
     });
 
     const [plantBedOptions, setPlantBedOptions] = useState<schema.Bed[]>([]);
+    const [showOldQtyInput, setShowOldQtyInput] = useState<boolean>(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
@@ -57,10 +59,24 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
         }
     }
 
+    const handleChangeProgressType = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        e.preventDefault();
+        handleChange(e);
+
+        if(e.target.value == "出瓶" || e.target.value == "盤點")
+        {
+            setShowOldQtyInput(false);
+        }
+        else
+        {
+            setShowOldQtyInput(true);
+        }
+    }
 
     // 3. 處理表單送出
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        setLoading(true);
         fetch('/api/spliteBatch', {
             method: 'POST',
             headers: {
@@ -68,7 +84,10 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
             },
             body: JSON.stringify(formData)
         })
-        .then(response => response.json())
+        .then(response => {
+            setLoading(false);
+            return response.json();
+        })
         .then(data => {
             console.log('成功送出的資料：', data);
             alert('資料已成功送出！');
@@ -86,9 +105,24 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
         <form 
             onSubmit={handleSubmit} 
             style={{ display: isLoading ? 'none' : 'block' }}
-            className="bg-gray-900 p-4 rounded-2xl border border-gray-700 max-w-md w-full space-y-4">
+            className="bg-gray-900 p-4 rounded-2xl border border-gray-700 w-full space-y-4">
             {/* 表單內容格網系統 */}
             <div className="grid grid-cols-2 gap-y-4 gap-x-4 text-sm">
+                
+                {/* 處理行為 */}
+                <div className="col-span-2">
+                    <label className="text-gray-400 block text-xs">處理行為</label>
+                    <select name="progressType" value={formData.progressType} onChange={handleChangeProgressType} className={inputClassName}>
+                        <option value="" disabled>請選擇尺寸</option>
+                        {data.size == "瓶苗" && <option value="出瓶">出瓶</option>}
+                        {data.size == "1.7吋" && <option value="翻2.5吋">翻2.5吋</option>}
+                        {data.size == "2.5吋" && <option value="翻3吋">翻3吋</option>}
+                        {data.size == "3吋" && <option value="翻3.5吋">翻3.5吋</option>}
+                        <option value="搬家">搬家</option>
+                        <option value="盤點">盤點</option>
+                    </select>
+                </div>
+
                 {/* 放置溫室 */}
                 <div className="col-span-2">
                     <label className="text-gray-400 block text-xs">放置溫室</label>
@@ -115,27 +149,25 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
                     </select>
                 </div>
 
-                {/* 處理行為 */}
-                <div className="col-span-2">
-                    <label className="text-gray-400 block text-xs">處理行為</label>
-                    <select name="progressType" value={formData.progressType} onChange={handleChange} className={inputClassName}>
-                        <option value="" disabled>請選擇尺寸</option>
-                        {data.size == "瓶苗" && <option value="出瓶">出瓶</option>}
-                        {data.size == "1.7吋" && <option value="翻2.5吋">翻2.5吋</option>}
-                        {data.size == "2.5吋" && <option value="翻3吋">翻3吋</option>}
-                        {data.size == "3吋" && <option value="翻3.5吋">翻3.5吋</option>}
-                        <option value="搬家">搬家</option>
-                        <option value="盤點">盤點</option>
-                    </select>
-                </div>
 
-                {/* 數量 */}
+                {/* 新數量 */}
                 <div className="col-span-2">
-                    <label className="text-gray-400 block text-xs">數量</label>
+                    <label className="text-gray-400 block text-xs">新數量</label>
                     <input
                         type="number"
                         name="newQty"
                         value={formData.newQty || ''}
+                        onChange={handleChange}
+                        className={inputClassName}
+                    />
+                </div>
+                {/* 舊數量 */}
+                <div className="col-span-2" style={{ display: showOldQtyInput ? 'block' : 'none' }}>
+                    <label className="text-gray-400 block text-xs">舊數量</label>
+                    <input
+                        type="number"
+                        name="oldQty"
+                        value={formData.oldQty || ''}
                         onChange={handleChange}
                         className={inputClassName}
                     />

@@ -77,6 +77,7 @@ app.post('/api/createBatch', async (c) => {
       varietyId: createData.varietyId,
       currentQuantity: createData.qty,
       receivingDate: createData.receivingDate,
+      receivingCount: createData.qty,
       progressType: "進貨",
       size: createData.size,
     }).run();
@@ -114,50 +115,57 @@ app.post('/api/spliteBatch', async (c) => {
     isNode: true,
     varietyId: oldRecord.varietyId,
     currentQuantity: SpliteData.newQty,
-    receivingDate: oldRecord.receivingDate,
     progressType: SpliteData.progressType,
-    size: ''
+    size: '',
+    receivingDate: oldRecord.receivingDate,
+    receivingCount: oldRecord.receivingCount,
+    flaskExitDate: oldRecord.flaskExitDate,
+    flaskExitQuantity: oldRecord.flaskExitQuantity,
+    replant1Date: oldRecord.replant1Date,
+    replant1Quantity: oldRecord.replant1Quantity,
+    replant2Date: oldRecord.replant2Date,
+    replant2Quantity: oldRecord.replant2Quantity
   };
-
-  oldRecord.currentQuantity -= SpliteData.newQty;
-  if(oldRecord.currentQuantity < 0)
-  {
-    oldRecord.currentQuantity = 0;
-    oldRecord.isNode = false;
-  }
-  else
-  {
-    oldRecord.isNode = true;
-  }
-
 
   if(SpliteData.progressType == "出瓶" && oldRecord.size == "瓶苗")
   {
     newRecord.size = "1.7吋";
     newRecord.flaskExitDate = SpliteData.progressDate;
     newRecord.flaskExitQuantity = SpliteData.newQty;
+    oldRecord.currentQuantity -= SpliteData.newQty;
+    checkIsNode(oldRecord, SpliteData);
   }
   else if(SpliteData.progressType == "翻2.5吋" && oldRecord.size == "1.7吋")
   {
     newRecord.size = "2.5吋";
     newRecord.replant1Date = SpliteData.progressDate;
     newRecord.replant1Quantity = SpliteData.newQty;
+    setQty(oldRecord, SpliteData);
   }
   else if(SpliteData.progressType == "翻3吋" && oldRecord.size == "2.5吋")
   {
     newRecord.size = "3吋";
     newRecord.replant2Date = SpliteData.progressDate;
     newRecord.replant2Quantity = SpliteData.newQty;
+    setQty(oldRecord, SpliteData);
   }
   else if(SpliteData.progressType == "翻3.5吋" && oldRecord.size == "3吋")
   {
     newRecord.size = "3.5吋";
     newRecord.replant2Date = SpliteData.progressDate;
     newRecord.replant2Quantity = SpliteData.newQty;
+    setQty(oldRecord, SpliteData);
   }
-  else if(SpliteData.progressType == "搬家" || SpliteData.progressType == "盤點")
+  else if(SpliteData.progressType == "搬家")
   {
     newRecord.size = oldRecord.size;
+    setQty(oldRecord, SpliteData);
+  }
+  else if(SpliteData.progressType == "盤點")
+  {
+    newRecord.size = oldRecord.size;
+    newRecord.replant1Quantity = SpliteData.newQty;
+    setQty(oldRecord, SpliteData);
   }
   else
   {
@@ -188,12 +196,19 @@ app.post('/api/spliteBatch', async (c) => {
 });
 
 app.get('/api/sameRootBatches', async (c) => {
-  const rootId = parseInt(c.req.query('rootId') as string);
+  let rootId = parseInt(c.req.query('rootId') as string);
   const batchId = parseInt(c.req.query('batchId') as string);
+  if(rootId == 0){
+    rootId = batchId;
+  }
   const db = drizzle(c.env.DB, { schema });
   const result = DTOConvert.BatchDetail.toDtoList(
                   await db.query.plantBatches.findMany({
-                    where: (fields, {eq, and, ne})=> and(eq(fields.rootId, rootId), ne(fields.id, batchId)),
+                    where: (fields, {eq, and, or, ne})=> and(
+                                                            or(
+                                                              eq(fields.id, rootId), 
+                                                              eq(fields.rootId, rootId)),
+                                                            ne(fields.id, batchId)),
                     orderBy: (fields, {desc})=> desc(fields.id),
                     ...joinEnitiy.BatchDetalRelationConfig
                   }));
@@ -201,3 +216,33 @@ app.get('/api/sameRootBatches', async (c) => {
 });
 
 export default app;
+
+function checkIsNode(oldRecord: typeof schema.plantBatches.$inferInsert, SpliteData: DTO.SpliteData)
+{
+  if(oldRecord == null || SpliteData == null || oldRecord.currentQuantity == null || SpliteData.newQty == null)
+    return;
+  if(oldRecord.currentQuantity < 0)
+  {
+    oldRecord.currentQuantity = 0;
+    oldRecord.isNode = false;
+  }
+  else
+  {
+    oldRecord.isNode = true;
+  }
+}
+function setQty(oldRecord: typeof schema.plantBatches.$inferInsert, SpliteData: DTO.SpliteData)
+{
+  if(oldRecord == null || SpliteData == null || oldRecord.currentQuantity == null || SpliteData.newQty == null)
+    return;
+  if(SpliteData.oldQty == -1)
+  {
+    oldRecord.currentQuantity -= SpliteData.newQty;
+    checkIsNode(oldRecord, SpliteData);
+  }
+  else
+  {
+    oldRecord.currentQuantity = SpliteData.oldQty;
+    checkIsNode(oldRecord, SpliteData);
+  } 
+}

@@ -47,12 +47,15 @@ class BatchDetailMapper extends BaseMapper<BatchDetalRelationsEntity, DTO.BatchD
   toDto(entity: BatchDetalRelationsEntity): DTO.BatchDetail {
     return {
         id: entity.id,
+        isNode: entity.isNode,
         rootId: entity.rootId,
         varietyName: entity.variety.name,
         greenhouseName: entity.plantBed.greenhouse.name,
         bedName: entity.plantBed.name,
         size: entity.size ?? "",
         qty: entity.currentQuantity,
+        receivingDate: entity.receivingDate,
+        receivingQuantity: entity.receivingCount,
         lastInventoryTime: entity.lastInventoryTime,
         flaskExitDate: entity.flaskExitDate,
         flaskExitQuantity: entity.flaskExitQuantity,

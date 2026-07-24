@@ -24,13 +24,16 @@ export type BatchDetail = {
     bedName: string;
     size: string;
     qty: number;
+    isNode: boolean;
     lastInventoryTime: string | null;
+    receivingDate: string | null;
+    receivingQuantity: number;
     flaskExitDate: string | null;
     flaskExitQuantity: number | null;
     replant1Date: string | null;
     replant1Quantity: number | null;
     replant2Date: string | null;
-    replant2Quantity: number | null;   
+    replant2Quantity: number | null;
 };
 
 export type CreateData = {
@@ -47,6 +50,7 @@ export type SpliteData = {
     progressDate: string;
     progressType: string;
     newQty: number;
+    oldQty: number | -1;
     greenhouseId: number;
     plantBedId: number;
 }
