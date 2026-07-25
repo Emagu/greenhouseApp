@@ -5,6 +5,8 @@ import * as schema from './defined/schema';
 import * as DTOConvert from './defined/DTOConvert';
 import * as joinEnitiy from './defined/joinEnitiy';
 import * as DTO from '../DTO/schema';
+import * as Enum from "../DTO/Enums";
+
 type Bindings = {
   DB: D1Database;
 };
@@ -78,7 +80,7 @@ app.post('/api/createBatch', async (c) => {
       currentQuantity: createData.qty,
       receivingDate: createData.receivingDate,
       receivingCount: createData.qty,
-      progressType: "進貨",
+      progressType: Enum.ProgressType.Rev,
       size: createData.size,
     }).run();
     
@@ -127,41 +129,41 @@ app.post('/api/spliteBatch', async (c) => {
     replant2Quantity: oldRecord.replant2Quantity
   };
 
-  if(SpliteData.progressType == "出瓶" && oldRecord.size == "瓶苗")
+  if(SpliteData.progressType == Enum.ProgressType.To17 && oldRecord.size == Enum.BatchSize.Size0)
   {
-    newRecord.size = "1.7吋";
+    newRecord.size = Enum.BatchSize.Size17;
     newRecord.flaskExitDate = SpliteData.progressDate;
     newRecord.flaskExitQuantity = SpliteData.newQty;
     oldRecord.currentQuantity -= SpliteData.newQty;
     checkIsNode(oldRecord, SpliteData);
   }
-  else if(SpliteData.progressType == "翻2.5吋" && oldRecord.size == "1.7吋")
+  else if(SpliteData.progressType == Enum.ProgressType.To25 && oldRecord.size == Enum.BatchSize.Size17)
   {
-    newRecord.size = "2.5吋";
+    newRecord.size = Enum.BatchSize.Size25;
     newRecord.replant1Date = SpliteData.progressDate;
     newRecord.replant1Quantity = SpliteData.newQty;
     setQty(oldRecord, SpliteData);
   }
-  else if(SpliteData.progressType == "翻3吋" && oldRecord.size == "2.5吋")
+  else if(SpliteData.progressType == Enum.ProgressType.To30 && oldRecord.size == Enum.BatchSize.Size25)
   {
-    newRecord.size = "3吋";
+    newRecord.size = Enum.BatchSize.Size30;
     newRecord.replant2Date = SpliteData.progressDate;
     newRecord.replant2Quantity = SpliteData.newQty;
     setQty(oldRecord, SpliteData);
   }
-  else if(SpliteData.progressType == "翻3.5吋" && oldRecord.size == "3吋")
+  else if(SpliteData.progressType == Enum.ProgressType.To35 && oldRecord.size == Enum.BatchSize.Size30)
   {
-    newRecord.size = "3.5吋";
+    newRecord.size = Enum.BatchSize.Size35;
     newRecord.replant2Date = SpliteData.progressDate;
     newRecord.replant2Quantity = SpliteData.newQty;
     setQty(oldRecord, SpliteData);
   }
-  else if(SpliteData.progressType == "搬家")
+  else if(SpliteData.progressType == Enum.ProgressType.Move)
   {
     newRecord.size = oldRecord.size;
     setQty(oldRecord, SpliteData);
   }
-  else if(SpliteData.progressType == "盤點")
+  else if(SpliteData.progressType == Enum.ProgressType.Check)
   {
     newRecord.size = oldRecord.size;
     newRecord.replant1Quantity = SpliteData.newQty;
@@ -187,7 +189,6 @@ app.post('/api/spliteBatch', async (c) => {
   {
     if (error.cause) {
       console.error("🔍 驅動底層真正原因 (Cause):", error.cause);
-      // 如果是物件，轉成字串看得更清楚
       console.error("詳細 JSON:", JSON.stringify(error.cause, null, 2));
     }
     console.error("Error creating batch:", error);

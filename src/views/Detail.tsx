@@ -1,5 +1,5 @@
 import * as schema from "../../DTO/schema";
-
+import * as Enum from "../../DTO/Enums";
 interface DetailViewProps {
   onClick: () => void;
   onSearch: (batch: schema.Batch) => void;
@@ -14,19 +14,19 @@ export default function DetailView({ selectedBatchDetail, onClick, onSearch, sam
   }
 
   const formatBatchSourceQty = (batch: schema.BatchDetail) => {
-    if(batch.size == "瓶苗")
+    if(batch.size == Enum.BatchSize.Size0)
     {
       return batch.receivingQuantity;
     }
-    else if(batch.size == "1.7吋")
+    else if(batch.size == Enum.BatchSize.Size17)
     {
       return batch.flaskExitQuantity;
     }
-    else if(batch.size == "2.5吋")
+    else if(batch.size == Enum.BatchSize.Size25)
     {
       return batch.replant1Quantity;
     }
-    else if(batch.size == "3吋" || batch.size == "3.5吋")
+    else if(batch.size == Enum.BatchSize.Size30 || batch.size == Enum.BatchSize.Size35)
     {
       return batch.replant2Quantity;
     }
@@ -34,19 +34,19 @@ export default function DetailView({ selectedBatchDetail, onClick, onSearch, sam
 
   const formatBatchProgressDate = (batch: schema.BatchDetail) => {
     let progressDate: string | null = "";
-    if(batch.size == "瓶苗")
+    if(batch.size == Enum.BatchSize.Size0)
     {
       progressDate = batch.receivingDate;
     }
-    else if(batch.size == "1.7吋")
+    else if(batch.size == Enum.BatchSize.Size17)
     {
       progressDate = batch.flaskExitDate;
     }
-    else if(batch.size == "2.5吋")
+    else if(batch.size == Enum.BatchSize.Size25)
     {
       progressDate = batch.replant1Date;
     }
-    else if(batch.size == "3吋" || batch.size == "3.5吋")
+    else if(batch.size == Enum.BatchSize.Size30 || batch.size == Enum.BatchSize.Size35)
     {
       progressDate = batch.replant2Date;
     }

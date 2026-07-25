@@ -1,5 +1,6 @@
 import { useState } from "react";
 import * as schema from "../../DTO/schema";
+import * as Enum from "../../DTO/Enums";
 interface CreateViewProps {
   varietyOptions: schema.Variety[];
   greenhouseOptions: schema.Greenhouse[];
@@ -138,11 +139,9 @@ export default function CreateView({ varietyOptions, greenhouseOptions, setLoadi
                     <label className="text-gray-400 block text-xs">尺寸</label>
                     <select name="size" value={formData.size} onChange={handleChange} className={inputClassName}>
                         <option value="" disabled>請選擇尺寸</option>
-                        <option value="瓶苗">瓶苗</option>
-                        <option value="1.7吋">1.7吋</option>
-                        <option value="2.5吋">2.5吋</option>
-                        <option value="3吋">3吋</option>
-                        <option value="3.5吋">3.5吋</option>
+                        {Object.entries(Enum.BatchSize).map(([_, value]) => (
+                            <option value={value}>{value}</option>
+                        ))}
                     </select>
                 </div>
                 

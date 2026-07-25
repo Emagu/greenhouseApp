@@ -1,5 +1,6 @@
 import { useState } from "react";
 import * as schema from "../../DTO/schema";
+import * as Enum from "../../DTO/Enums";
 interface SpliteViewProps {
     data: schema.BatchDetail;
     greenhouseOptions: schema.Greenhouse[];
@@ -63,7 +64,7 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
         e.preventDefault();
         handleChange(e);
 
-        if(e.target.value == "出瓶" || e.target.value == "盤點")
+        if(e.target.value == Enum.ProgressType.To17 || e.target.value == Enum.ProgressType.Check)
         {
             setShowOldQtyInput(false);
         }
@@ -99,6 +100,17 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
         });
     };
 
+    const rendProgressTypeOption = (type: string, sizeLimit: string | null) => {
+        if(sizeLimit)
+        {
+            if(data.size != sizeLimit)
+            {
+                return;
+            }
+        }
+        return <option value={type}>{type}</option>;
+    }
+
     const inputClassName = "w-full bg-gray-800 text-white rounded-lg border border-gray-700 p-2 mt-1 [color-scheme:dark] focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 text-sm";
     
     return (
@@ -113,13 +125,13 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
                 <div className="col-span-2">
                     <label className="text-gray-400 block text-xs">處理行為</label>
                     <select name="progressType" value={formData.progressType} onChange={handleChangeProgressType} className={inputClassName}>
-                        <option value="" disabled>請選擇尺寸</option>
-                        {data.size == "瓶苗" && <option value="出瓶">出瓶</option>}
-                        {data.size == "1.7吋" && <option value="翻2.5吋">翻2.5吋</option>}
-                        {data.size == "2.5吋" && <option value="翻3吋">翻3吋</option>}
-                        {data.size == "3吋" && <option value="翻3.5吋">翻3.5吋</option>}
-                        <option value="搬家">搬家</option>
-                        <option value="盤點">盤點</option>
+                        <option value="" disabled>請選擇行為</option>
+                        {rendProgressTypeOption(Enum.ProgressType.To17, Enum.BatchSize.Size0)}
+                        {rendProgressTypeOption(Enum.ProgressType.To25, Enum.BatchSize.Size17)}
+                        {rendProgressTypeOption(Enum.ProgressType.To30, Enum.BatchSize.Size25)}
+                        {rendProgressTypeOption(Enum.ProgressType.To35, Enum.BatchSize.Size25)}
+                        {rendProgressTypeOption(Enum.ProgressType.Move, null)}
+                        {rendProgressTypeOption(Enum.ProgressType.Check, null)}
                     </select>
                 </div>
 
