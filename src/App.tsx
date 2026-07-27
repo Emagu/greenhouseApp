@@ -7,6 +7,8 @@ import BatchView from "./views/Batch";
 import CreateView from "./views/Create";
 import SpliteView from "./views/Splite";
 import DetailView from "./views/Detail";
+import VarietiesView from "./views/Variety";
+import AddVarietyView from "./views/AddVariety";
 // Mock API
 const api = {
   getGreenhouses: async (): Promise<schema.Greenhouse[]> => {
@@ -67,6 +69,26 @@ export default function App() {
     setGreenhouses(data);
     setView("greenhouses");
     setBreadcrumbs([{ label: "溫室", onClick: loadGreenhouses }]);
+    setLoading(false);
+  };
+
+  const loadVarieties = async () => {
+    setLoading(true);
+
+    const varieties = await api.getVarieties();
+    setVarieties(varieties);
+
+    setView("varieties");
+    setBreadcrumbs([{ label: "品種列表", onClick: loadVarieties }]);
+    setLoading(false);
+  };
+
+  const loadAddVariety = async () => {
+    setLoading(true);
+
+    setView("addVariety");
+    setBreadcrumbs([{ label: "品種列表", onClick: loadVarieties },
+                    { label: "新增品種", onClick: loadAddVariety }]);
     setLoading(false);
   };
 
@@ -176,12 +198,22 @@ export default function App() {
 
       {/* Home */}
       {view === "home" && !loading && (
-        <HomeView onPositionClick={loadGreenhouses} onCreateClick={loadCreate} />  
+        <HomeView onPositionClick={loadGreenhouses} onCreateClick={loadCreate} onVarietiesClick={loadVarieties} />  
       )}
 
       {/* Greenhouses */}
       {view === "greenhouses" && !loading && (
         <GreenhouseView greenhouses={greenhouses} onClick={loadBeds} />
+      )}
+
+      {/* varieties */}
+      {view === "varieties" && !loading && (
+        <VarietiesView varieties={varieties} onClick={()=> alert(1)} onCreate={loadAddVariety} />
+      )}
+
+      {/* addVariety */}
+      {view === "addVariety" && !loading && (
+        <AddVarietyView isLoading={loading} setLoading={setLoading} />
       )}
 
       {/* Beds */}

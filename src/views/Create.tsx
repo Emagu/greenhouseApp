@@ -64,6 +64,7 @@ export default function CreateView({ varietyOptions, greenhouseOptions, setLoadi
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         console.log('準備送出的資料：', formData);
+        setLoading(true);
         //ajax post
         fetch('/api/createBatch', {
             method: 'POST',
