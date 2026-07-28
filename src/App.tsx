@@ -9,6 +9,7 @@ import SpliteView from "./views/Splite";
 import DetailView from "./views/Detail";
 import VarietiesView from "./views/Variety";
 import AddVarietyView from "./views/AddVariety";
+import VarietyView from "./views/VarietyDetail";
 // Mock API
 const api = {
   getGreenhouses: async (): Promise<schema.Greenhouse[]> => {
@@ -28,6 +29,9 @@ const api = {
   },
   getSameRootBatches: async (rootId: number, batchId: number): Promise<schema.BatchDetail[]> => {
     return fetch(`/api/sameRootBatches?rootId=${rootId}&batchId=${batchId}`).then(res => res.json());
+  },
+  getSameVarietyBatches: async (varietyId: number): Promise<schema.BatchDetail[]> => {
+    return fetch(`/api/sameVarietyBatches?varietyId=${varietyId}`).then(res => res.json());
   }
 };
 
@@ -48,7 +52,9 @@ export default function App() {
   const [selectedGreenhouse, setSelectedGreenhouse] = useState<schema.Greenhouse | null>(null);
   const [selectedBed, setSelectedBed] = useState<schema.Bed | null>(null);
   const [selectedBatchDetail, setSelectedBatchDetail] = useState<schema.BatchDetail | null>(null);
-  const [selectedBatchSameRoot, setSelectedBatchSameRoot] = useState<schema.BatchDetail[]>([]);
+  const [selectedBatchs, setSelectedBatchs] = useState<schema.BatchDetail[]>([]);
+  const [selectedVarity, setSelectedVarity] = useState<schema.Variety | null>(null);
+  const [selectedDetailFromVariety, setselectedDetailFromVariety] = useState<boolean>(false);
 
   const [loading, setLoading] = useState(false);
 
@@ -92,6 +98,19 @@ export default function App() {
     setLoading(false);
   };
 
+  const loadVariety = async (variety: schema.Variety) => {
+    setLoading(true);
+    
+    setSelectedVarity(variety);
+    setSelectedBatchs(await api.getSameVarietyBatches(variety.id));
+
+    setBreadcrumbs([{ label: "品種列表", onClick: loadVarieties },
+                    { label: selectedVarity?.name ?? "", onClick: () => selectedVarity ? loadVariety(selectedVarity): goHome() }]);
+    
+    setView("varietyDetail");
+    setLoading(false);
+  };
+
   const loadCreate = async () => {
     setLoading(true);
 
@@ -117,7 +136,7 @@ export default function App() {
       { label: "溫室", onClick: loadGreenhouses },
       { label: selectedGreenhouse?.name ?? "", onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
       { label: selectedBed?.name ?? "", onClick: () => selectedBed ? loadBatches(selectedBed): goHome() },
-      { label: selectedBatchDetail?.varietyName ?? "", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail): goHome() },]);
+      { label: selectedBatchDetail?.varietyName ?? "", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, false): goHome() },]);
     setLoading(false);
   };
 
@@ -148,18 +167,27 @@ export default function App() {
     setLoading(false);
   };
 
-  const openBatch = async (batch: schema.Batch) => {
+  const openBatch = async (batch: schema.Batch, isFromVariety: boolean) => {
     setLoading(true);
     const batchDetail = await api.getBatchDetail(batch.id);
     setSelectedBatchDetail(batchDetail);
-
-    setSelectedBatchSameRoot(await api.getSameRootBatches(batchDetail.rootId, batchDetail.id));
-
-    setBreadcrumbs([
+    setSelectedBatchs(await api.getSameRootBatches(batchDetail.rootId, batchDetail.id));
+    setselectedDetailFromVariety(isFromVariety);
+    if(isFromVariety)
+    {
+      setBreadcrumbs([{ label: "品種列表", onClick: loadVarieties },
+                      { label: selectedVarity?.name ?? "", onClick: () => selectedVarity ? loadVariety(selectedVarity): goHome() },
+                      { label: "相關批次", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, true): goHome()}
+                  ]);
+    }
+    else
+    {
+      setBreadcrumbs([
       { label: "溫室", onClick: loadGreenhouses },
-      { label: selectedGreenhouse?.name ?? "", onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
-      { label: selectedBed?.name ?? "", onClick: () => selectedBed ? loadBatches(selectedBed): goHome() },
-      { label: batch?.varietyName ?? "", onClick: () => batch ? openBatch(batch): goHome() },]);
+      { label: selectedGreenhouse?.name ?? batchDetail.greenhouseName, onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
+      { label: selectedBed?.name ?? batchDetail.bedName, onClick: () => selectedBed ? loadBatches(selectedBed): goHome() },
+      { label: batch?.varietyName ?? "", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, false): goHome() }]);
+    }
     setView("batchDetail");
     setLoading(false);
   };
@@ -208,12 +236,17 @@ export default function App() {
 
       {/* varieties */}
       {view === "varieties" && !loading && (
-        <VarietiesView varieties={varieties} onClick={()=> alert(1)} onCreate={loadAddVariety} />
+        <VarietiesView varieties={varieties} onClick={loadVariety} onCreate={loadAddVariety} />
       )}
 
       {/* addVariety */}
       {view === "addVariety" && !loading && (
         <AddVarietyView isLoading={loading} setLoading={setLoading} />
+      )}
+      
+      {/* VarietyDetail */}
+      {view === "varietyDetail" && !loading && selectedVarity && (
+        <VarietyView onSearch={openBatch} selectedVarietyDetail={selectedVarity} Batches={selectedBatchs} />
       )}
 
       {/* Beds */}
@@ -228,7 +261,12 @@ export default function App() {
 
       {/* Batch Detail */}
       {view === "batchDetail" && !loading && selectedBatchDetail && (
-        <DetailView selectedBatchDetail={selectedBatchDetail} onClick={loadSplit} sameRootBatches={selectedBatchSameRoot} onSearch={openBatch} />
+        <DetailView 
+          onClick={loadSplit} 
+          onSearch={openBatch} 
+          selectedBatchDetail={selectedBatchDetail} 
+          sameRootBatches={selectedBatchs} 
+          isFromVariety={selectedDetailFromVariety} />
       )}
 
       {/* Create */}

@@ -221,7 +221,17 @@ app.get('/api/sameRootBatches', async (c) => {
                   }));
   return c.json(result);
 });
-
+app.get('/api/sameVarietyBatches', async (c) => {
+  let varietyId = parseInt(c.req.query('varietyId') as string);
+  const db = c.var.db;
+  const result = DTOConvert.BatchDetail.toDtoList(
+                  await db.query.plantBatches.findMany({
+                    where: (fields, {eq})=> eq(fields.varietyId, varietyId),
+                    orderBy: (fields, {desc})=> desc(fields.id),
+                    ...joinEnitiy.BatchDetalRelationConfig
+                  }));
+  return c.json(result);
+});
 
 app.get('/api/varieties', async (c) => {
   const db = c.var.db;
