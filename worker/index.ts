@@ -135,6 +135,17 @@ app.post('/api/spliteBatch', async (c) => {
     replant2Quantity: oldRecord.replant2Quantity
   };
 
+  //確認數量
+  if(SpliteData.newQty > oldRecord.currentQuantity)
+  {
+    return c.json({ error: "輸入的新數量超過現有數量" }, 400);
+  }
+
+  if(SpliteData.oldQty > oldRecord.currentQuantity)
+  {
+    return c.json({ error: "輸入的新數量超過現有數量" }, 400);
+  }
+
   if(SpliteData.progressType == Enum.ProgressType.To17 && oldRecord.size == Enum.BatchSize.Size0)
   {
     newRecord.size = Enum.BatchSize.Size17;
@@ -150,14 +161,15 @@ app.post('/api/spliteBatch', async (c) => {
     newRecord.replant1Quantity = SpliteData.newQty;
     setQty(oldRecord, SpliteData);
   }
-  else if(SpliteData.progressType == Enum.ProgressType.To30 && oldRecord.size == Enum.BatchSize.Size25)
+  else if(SpliteData.progressType == Enum.ProgressType.To30 
+    && (oldRecord.size == Enum.BatchSize.Size25 || oldRecord.size == Enum.BatchSize.Size17))
   {
     newRecord.size = Enum.BatchSize.Size30;
     newRecord.replant2Date = SpliteData.progressDate;
     newRecord.replant2Quantity = SpliteData.newQty;
     setQty(oldRecord, SpliteData);
   }
-  else if(SpliteData.progressType == Enum.ProgressType.To35 && oldRecord.size == Enum.BatchSize.Size30)
+  else if(SpliteData.progressType == Enum.ProgressType.To35 && oldRecord.size == Enum.BatchSize.Size25)
   {
     newRecord.size = Enum.BatchSize.Size35;
     newRecord.replant2Date = SpliteData.progressDate;
@@ -226,7 +238,7 @@ app.get('/api/sameVarietyBatches', async (c) => {
   const db = c.var.db;
   const result = DTOConvert.BatchDetail.toDtoList(
                   await db.query.plantBatches.findMany({
-                    where: (fields, {eq})=> eq(fields.varietyId, varietyId),
+                    where: (fields, {eq, and})=> and(eq(fields.varietyId, varietyId), eq(fields.isNode, true)),
                     orderBy: (fields, {desc})=> desc(fields.id),
                     ...joinEnitiy.BatchDetalRelationConfig
                   }));
@@ -311,7 +323,7 @@ function setQty(oldRecord: typeof schema.plantBatches.$inferInsert, SpliteData: 
     oldRecord.currentQuantity -= SpliteData.newQty;
     checkIsNode(oldRecord, SpliteData);
   }
-  else
+  else if(SpliteData.oldQty > -1)
   {
     oldRecord.currentQuantity = SpliteData.oldQty;
     checkIsNode(oldRecord, SpliteData);

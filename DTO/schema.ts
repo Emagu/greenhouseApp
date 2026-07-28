@@ -59,3 +59,8 @@ export type Variety = {
     id: number;
     name: string;
 };
+
+export type AJAXResponse = {
+    success: boolean,
+    error: string | null
+}

@@ -89,10 +89,16 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
             setLoading(false);
             return response.json();
         })
-        .then(data => {
-            console.log('成功送出的資料：', data);
-            alert('資料已成功送出！');
-            goBack(); // 送出成功後返回上一頁
+        .then((data: schema.AJAXResponse) => {
+            if(data.success)
+            {
+                alert('資料已成功送出！');
+                goBack(); // 送出成功後返回上一頁
+            }
+            else
+            {
+                alert(data.error);
+            }
         })
         .catch(error => {
             console.error('送出資料時發生錯誤：', error);
@@ -128,6 +134,7 @@ export default function SpliteView({ data, greenhouseOptions, setLoading, isLoad
                         <option value="" disabled>請選擇行為</option>
                         {rendProgressTypeOption(Enum.ProgressType.To17, Enum.BatchSize.Size0)}
                         {rendProgressTypeOption(Enum.ProgressType.To25, Enum.BatchSize.Size17)}
+                        {rendProgressTypeOption(Enum.ProgressType.To30, Enum.BatchSize.Size17)}
                         {rendProgressTypeOption(Enum.ProgressType.To30, Enum.BatchSize.Size25)}
                         {rendProgressTypeOption(Enum.ProgressType.To35, Enum.BatchSize.Size25)}
                         {rendProgressTypeOption(Enum.ProgressType.Move, null)}

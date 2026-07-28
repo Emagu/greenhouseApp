@@ -33,6 +33,7 @@ export default function CreateView({ varietyOptions, greenhouseOptions, setLoadi
             ? Number(value) : value // 數字型別欄位需要轉型，其餘維持字串
         }));
     };
+    
     const handleChangeGreenhouse = async (e: React.ChangeEvent<HTMLSelectElement>) => {
         e.preventDefault();
         
@@ -59,8 +60,6 @@ export default function CreateView({ varietyOptions, greenhouseOptions, setLoadi
         }
     }
 
-
-    // 3. 處理表單送出
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         console.log('準備送出的資料：', formData);
@@ -74,12 +73,18 @@ export default function CreateView({ varietyOptions, greenhouseOptions, setLoadi
             body: JSON.stringify(formData)
         })
         .then(response => response.json())
-        .then(data => {
-            console.log('成功送出的資料：', data);
-            alert('資料已成功送出！');
-            // 重置表單
-            setFormData(initform());
-            setPlantBedOptions([]);
+        .then((data:schema.AJAXResponse) => {
+            if(data.success)
+            {
+                alert('資料已成功送出！');
+                setFormData(initform());
+                setPlantBedOptions([]);
+            }
+            else
+            {
+                alert(data.error);
+            }
+            setLoading(false);
         })
         .catch(error => {
             console.error('送出資料時發生錯誤：', error);

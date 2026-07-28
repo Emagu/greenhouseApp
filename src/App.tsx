@@ -73,14 +73,6 @@ export default function App() {
     else goHome();
   };
 
-  const goToBreadcrumb = (index: number, onClick: () => void) => {
-    const last = breadcrumbs[index];
-    setBreadcrumbs(breadcrumbs.slice(0, index));
-    if (last) onClick();
-    else goHome();
-  }
-
-
   const loadGreenhouses = async () => {
     setLoading(true);
     const data = await api.getGreenhouses();
@@ -184,22 +176,10 @@ export default function App() {
         🌱 溫室管理
       </div>
 
-      {/* Breadcrumb */}
       <div className="mb-3 text-sm flex flex-wrap gap-1 text-gray-400">
         <span className="text-green-400 cursor-pointer" onClick={goHome}>
           首頁
         </span>
-        {breadcrumbs.map((b, i) => (
-          <span key={i} className="flex items-center gap-1">
-            <span>/</span>
-            <span
-              className="text-green-400 cursor-pointer hover:underline"
-              onClick={()=> goToBreadcrumb(i, b.onClick)}
-            >
-              {b.label}
-            </span>
-          </span>
-        ))}
       </div>
 
       {/* Loading */}
