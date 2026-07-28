@@ -49,14 +49,17 @@ export default function App() {
   const [batches, setBatches] = useState<schema.Batch[]>([]);
   const [varieties, setVarieties] = useState<schema.Variety[]>([]);
 
-  const [selectedGreenhouse, setSelectedGreenhouse] = useState<schema.Greenhouse | null>(null);
-  const [selectedBed, setSelectedBed] = useState<schema.Bed | null>(null);
+  const [, setSelectedGreenhouse] = useState<schema.Greenhouse | null>(null);
+  const [, setSelectedBed] = useState<schema.Bed | null>(null);
   const [selectedBatchDetail, setSelectedBatchDetail] = useState<schema.BatchDetail | null>(null);
   const [selectedBatchs, setSelectedBatchs] = useState<schema.BatchDetail[]>([]);
   const [selectedVarity, setSelectedVarity] = useState<schema.Variety | null>(null);
-  const [selectedDetailFromVariety, setselectedDetailFromVariety] = useState<boolean>(false);
 
   const [loading, setLoading] = useState(false);
+
+  const pushPage = (crumb: Crumb) => {
+    setBreadcrumbs(prev => [...prev, crumb]);
+  };
 
   const goHome = () => {
     setView("home");
@@ -65,9 +68,18 @@ export default function App() {
 
   const goBack = () => {
     const last = breadcrumbs[breadcrumbs.length - 2];
+    setBreadcrumbs(breadcrumbs.slice(0, breadcrumbs.length - 2));
     if (last) last.onClick();
     else goHome();
   };
+
+  const goToBreadcrumb = (index: number, onClick: () => void) => {
+    const last = breadcrumbs[index];
+    setBreadcrumbs(breadcrumbs.slice(0, index));
+    if (last) onClick();
+    else goHome();
+  }
+
 
   const loadGreenhouses = async () => {
     setLoading(true);
@@ -93,8 +105,7 @@ export default function App() {
     setLoading(true);
 
     setView("addVariety");
-    setBreadcrumbs([{ label: "品種列表", onClick: loadVarieties },
-                    { label: "新增品種", onClick: loadAddVariety }]);
+    pushPage({ label: "新增品種", onClick: loadAddVariety });
     setLoading(false);
   };
 
@@ -104,8 +115,7 @@ export default function App() {
     setSelectedVarity(variety);
     setSelectedBatchs(await api.getSameVarietyBatches(variety.id));
 
-    setBreadcrumbs([{ label: "品種列表", onClick: loadVarieties },
-                    { label: selectedVarity?.name ?? "", onClick: () => selectedVarity ? loadVariety(selectedVarity): goHome() }]);
+    pushPage({ label: selectedVarity?.name ?? "", onClick: () => selectedVarity ? loadVariety(selectedVarity): goHome() });
     
     setView("varietyDetail");
     setLoading(false);
@@ -127,16 +137,7 @@ export default function App() {
 
   const loadSplit = async () => {
     setLoading(true);
-
-    const greenhouses = await api.getGreenhouses();
-    setGreenhouses(greenhouses);
-
     setView("split");
-    setBreadcrumbs([
-      { label: "溫室", onClick: loadGreenhouses },
-      { label: selectedGreenhouse?.name ?? "", onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
-      { label: selectedBed?.name ?? "", onClick: () => selectedBed ? loadBatches(selectedBed): goHome() },
-      { label: selectedBatchDetail?.varietyName ?? "", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, false): goHome() },]);
     setLoading(false);
   };
 
@@ -146,10 +147,7 @@ export default function App() {
     const data = await api.getBeds(greenhouse.id);
     setBeds(data);
     setView("beds");
-    setBreadcrumbs([
-      { label: "溫室", onClick: loadGreenhouses },
-      { label: greenhouse.name, onClick: () => loadBeds(greenhouse) },
-    ]);
+    pushPage({ label: greenhouse.name, onClick: () => loadBeds(greenhouse) });
     setLoading(false);
   };
 
@@ -159,11 +157,7 @@ export default function App() {
     setSelectedBed(bed);
     setBatches(data);
     setView("batches");
-    setBreadcrumbs([
-      { label: "溫室", onClick: loadGreenhouses },
-      { label: selectedGreenhouse?.name ?? "", onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
-      { label: bed.name, onClick: () => loadBatches(bed) },
-    ]);
+    pushPage({ label: bed.name, onClick: () => loadBatches(bed) });
     setLoading(false);
   };
 
@@ -172,21 +166,13 @@ export default function App() {
     const batchDetail = await api.getBatchDetail(batch.id);
     setSelectedBatchDetail(batchDetail);
     setSelectedBatchs(await api.getSameRootBatches(batchDetail.rootId, batchDetail.id));
-    setselectedDetailFromVariety(isFromVariety);
     if(isFromVariety)
     {
-      setBreadcrumbs([{ label: "品種列表", onClick: loadVarieties },
-                      { label: selectedVarity?.name ?? "", onClick: () => selectedVarity ? loadVariety(selectedVarity): goHome() },
-                      { label: "相關批次", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, true): goHome()}
-                  ]);
+      pushPage({ label: "相關批次", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, true): goHome()});
     }
     else
     {
-      setBreadcrumbs([
-      { label: "溫室", onClick: loadGreenhouses },
-      { label: selectedGreenhouse?.name ?? batchDetail.greenhouseName, onClick: () => selectedGreenhouse ? loadBeds(selectedGreenhouse): goHome() },
-      { label: selectedBed?.name ?? batchDetail.bedName, onClick: () => selectedBed ? loadBatches(selectedBed): goHome() },
-      { label: batch?.varietyName ?? "", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, false): goHome() }]);
+      pushPage({ label: batch?.varietyName ?? "", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, false): goHome() });
     }
     setView("batchDetail");
     setLoading(false);
@@ -194,9 +180,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-black text-white p-3 w-full pb-20">
-      {/* Header */}
       <div className="text-xl font-bold mb-2 text-green-400">
-        🌱 Orchid IoT Monitor
+        🌱 溫室管理
       </div>
 
       {/* Breadcrumb */}
@@ -209,7 +194,7 @@ export default function App() {
             <span>/</span>
             <span
               className="text-green-400 cursor-pointer hover:underline"
-              onClick={b.onClick}
+              onClick={()=> goToBreadcrumb(i, b.onClick)}
             >
               {b.label}
             </span>
@@ -265,8 +250,7 @@ export default function App() {
           onClick={loadSplit} 
           onSearch={openBatch} 
           selectedBatchDetail={selectedBatchDetail} 
-          sameRootBatches={selectedBatchs} 
-          isFromVariety={selectedDetailFromVariety} />
+          sameRootBatches={selectedBatchs} />
       )}
 
       {/* Create */}

@@ -5,10 +5,9 @@ interface DetailViewProps {
   onSearch: (batch: schema.Batch, isFromVariety: boolean) => void;
   selectedBatchDetail: schema.BatchDetail;
   sameRootBatches: schema.BatchDetail[];
-  isFromVariety: boolean
 }
 
-export default function DetailView({ selectedBatchDetail, onClick, onSearch, sameRootBatches, isFromVariety }: DetailViewProps) {
+export default function DetailView({ selectedBatchDetail, onClick, onSearch, sameRootBatches }: DetailViewProps) {
   const handleSearch = (batchId: number) => {
     selectedBatchDetail.id = batchId;
     onSearch(selectedBatchDetail, false);
@@ -72,7 +71,7 @@ export default function DetailView({ selectedBatchDetail, onClick, onSearch, sam
         <div className="text-green-400">{selectedBatchDetail.receivingQuantity}</div>
       </div>
 
-      <div className="pt-2" style={{ display: (!isFromVariety && selectedBatchDetail.isNode) ? 'block' : 'none' }}>
+      <div className="pt-2" style={{ display: selectedBatchDetail.isNode ? 'block' : 'none' }}>
           <button type="button"
             onClick={onClick}
             className="w-full bg-green-500 hover:bg-green-600 text-gray-950 font-semibold text-sm py-2 px-4 rounded-xl transition duration-200 shadow-md shadow-green-500/10">
