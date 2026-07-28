@@ -235,11 +235,19 @@ app.get('/api/sameRootBatches', async (c) => {
 });
 app.get('/api/sameVarietyBatches', async (c) => {
   let varietyId = parseInt(c.req.query('varietyId') as string);
+  let sortByField = c.req.query('sortByField') ?? "id";
+  let sortOrder = c.req.query('sortOrder') ?? "desc"
   const db = c.var.db;
   const result = DTOConvert.BatchDetail.toDtoList(
                   await db.query.plantBatches.findMany({
                     where: (fields, {eq, and})=> and(eq(fields.varietyId, varietyId), eq(fields.isNode, true)),
-                    orderBy: (fields, {desc})=> desc(fields.id),
+                    orderBy: (fields, { desc, asc }) => {
+                      if (sortByField in fields) {
+                        const orderFn = sortOrder === "desc" ? desc : asc;
+                        return orderFn(fields[sortByField as keyof typeof fields]);
+                      }
+                      return desc(fields.id); 
+                    },
                     ...joinEnitiy.BatchDetalRelationConfig
                   }));
   return c.json(result);

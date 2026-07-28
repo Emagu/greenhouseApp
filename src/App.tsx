@@ -10,30 +10,7 @@ import DetailView from "./views/Detail";
 import VarietiesView from "./views/Variety";
 import AddVarietyView from "./views/AddVariety";
 import VarietyView from "./views/VarietyDetail";
-// Mock API
-const api = {
-  getGreenhouses: async (): Promise<schema.Greenhouse[]> => {
-    return fetch("/api/greenhouses").then(res => res.json());
-  },
-  getBeds: async (greenhouseId: number): Promise<schema.Bed[]> => {
-    return fetch(`/api/beds?greenhouseId=${greenhouseId}`).then(res => res.json());
-  },
-  getBatches: async (bedId: number): Promise<schema.Batch[]> => {
-    return fetch(`/api/batches?bedId=${bedId}`).then(res => res.json());
-  },
-  getBatchDetail: async (batchId: number): Promise<schema.BatchDetail> => {
-    return fetch(`/api/batchDetail?batchId=${batchId}`).then(res => res.json());
-  },
-  getVarieties: async (): Promise<schema.Variety[]> => {
-    return fetch("/api/varieties").then(res => res.json());
-  },
-  getSameRootBatches: async (rootId: number, batchId: number): Promise<schema.BatchDetail[]> => {
-    return fetch(`/api/sameRootBatches?rootId=${rootId}&batchId=${batchId}`).then(res => res.json());
-  },
-  getSameVarietyBatches: async (varietyId: number): Promise<schema.BatchDetail[]> => {
-    return fetch(`/api/sameVarietyBatches?varietyId=${varietyId}`).then(res => res.json());
-  }
-};
+import {API} from "./configs";
 
 type Crumb = {
   label: string;
@@ -75,7 +52,7 @@ export default function App() {
 
   const loadGreenhouses = async () => {
     setLoading(true);
-    const data = await api.getGreenhouses();
+    const data = await API.getGreenhouses();
     setGreenhouses(data);
     setView("greenhouses");
     setBreadcrumbs([{ label: "溫室", onClick: loadGreenhouses }]);
@@ -85,7 +62,7 @@ export default function App() {
   const loadVarieties = async () => {
     setLoading(true);
 
-    const varieties = await api.getVarieties();
+    const varieties = await API.getVarieties();
     setVarieties(varieties);
 
     setView("varieties");
@@ -105,7 +82,6 @@ export default function App() {
     setLoading(true);
     
     setSelectedVarity(variety);
-    setSelectedBatchs(await api.getSameVarietyBatches(variety.id));
 
     pushPage({ label: selectedVarity?.name ?? "", onClick: () => selectedVarity ? loadVariety(selectedVarity): goHome() });
     
@@ -116,10 +92,10 @@ export default function App() {
   const loadCreate = async () => {
     setLoading(true);
 
-    const varieties = await api.getVarieties();
+    const varieties = await API.getVarieties();
     setVarieties(varieties);
 
-    const greenhouses = await api.getGreenhouses();
+    const greenhouses = await API.getGreenhouses();
     setGreenhouses(greenhouses);
 
     setView("create");
@@ -136,7 +112,7 @@ export default function App() {
   const loadBeds = async (greenhouse: schema.Greenhouse) => {
     setLoading(true);
     setSelectedGreenhouse(greenhouse);
-    const data = await api.getBeds(greenhouse.id);
+    const data = await API.getBeds(greenhouse.id);
     setBeds(data);
     setView("beds");
     pushPage({ label: greenhouse.name, onClick: () => loadBeds(greenhouse) });
@@ -145,7 +121,7 @@ export default function App() {
 
   const loadBatches = async (bed: schema.Bed) => {
     setLoading(true);
-    const data = await api.getBatches(bed.id);
+    const data = await API.getBatches(bed.id);
     setSelectedBed(bed);
     setBatches(data);
     setView("batches");
@@ -155,9 +131,9 @@ export default function App() {
 
   const openBatch = async (batch: schema.Batch, isFromVariety: boolean) => {
     setLoading(true);
-    const batchDetail = await api.getBatchDetail(batch.id);
+    const batchDetail = await API.getBatchDetail(batch.id);
     setSelectedBatchDetail(batchDetail);
-    setSelectedBatchs(await api.getSameRootBatches(batchDetail.rootId, batchDetail.id));
+    setSelectedBatchs(await API.getSameRootBatches(batchDetail.rootId, batchDetail.id));
     if(isFromVariety)
     {
       pushPage({ label: "相關批次", onClick: () => selectedBatchDetail ? openBatch(selectedBatchDetail, true): goHome()});
@@ -211,7 +187,7 @@ export default function App() {
       
       {/* VarietyDetail */}
       {view === "varietyDetail" && !loading && selectedVarity && (
-        <VarietyView onSearch={openBatch} selectedVarietyDetail={selectedVarity} Batches={selectedBatchs} />
+        <VarietyView onSearch={openBatch} selectedVarietyDetail={selectedVarity} />
       )}
 
       {/* Beds */}
